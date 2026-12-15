@@ -223,7 +223,8 @@ const stIn=v=>v==='done'?'✓':v==='doing'?'':'–';
 const st=(v,c,s)=>canW&&c&&c.status!=='cancel'
   ?`<button class="st ${stCls(v)}" data-tg="${esc(c.id)}" data-s="${esc(s)}" aria-label="${esc(s)} ${v==='done'?'완료 — 누르면 해제':'누르면 완료 체크'}">${stIn(v)}</button>`
   :`<span class="st ${stCls(v)}">${stIn(v)}</span>`;
-const ttl=c=>canW?`<button class="tt" data-ed="${esc(c.id)}" aria-label="제목 수정: ${esc(c.title)}">${esc(c.title)}</button>`:esc(c.title);
+const open=c=>/미정/.test(String(c.title||''));
+const ttl=c=>canW&&open(c)?`<button class="tt" data-ed="${esc(c.id)}" aria-label="제목 수정: ${esc(c.title)}">${esc(c.title)}</button>`:esc(c.title);
 const pg=c=>`<div class="pg"><div class="bar"><i style="width:${pct(c)}%"></i></div><b>${pct(c)}%</b></div>`;
 const flag=c=>c.status==='hold'?`<span class="badge">보류</span>`:c.status==='cancel'?`<span class="badge">취소</span>`:'';
 const why=c=>c.reason&&(c.status==='hold'||c.status==='cancel')?`<div class="why">${esc(c.reason)}</div>`:'';
@@ -311,7 +312,7 @@ function matrix(){
   }
   h+='</div>';
   return `<section><div class="sh"><span class="num">2</span><h2>진행 매트릭스</h2><span class="d">콘텐츠 × 제작 단계</span></div>
-  <div class="legend"><span><span class="st done" style="width:24px;height:24px">✓</span>완료</span><span><span class="st doing" style="width:24px;height:24px"></span>진행 중</span><span><span class="st wait" style="width:24px;height:24px">–</span>대기</span>${meta?.stagesTemp?'<span>· 단계 이름은 임시 (세부 목록 받으면 교체)</span>':''}${canW?`<span class="hint">· 칸을 누르면 ✓ 체크 / 다시 누르면 해제 · 제목을 누르면 수정${ident?` · <b>${esc(ident.who)}</b>(으)로 수정 중<button class="lnk" data-reset>바꾸기</button>`:''}</span>`:''}</div>${h}</section>`;
+  <div class="legend"><span><span class="st done" style="width:24px;height:24px">✓</span>완료</span><span><span class="st doing" style="width:24px;height:24px"></span>진행 중</span><span><span class="st wait" style="width:24px;height:24px">–</span>대기</span>${meta?.stagesTemp?'<span>· 단계 이름은 임시 (세부 목록 받으면 교체)</span>':''}${canW?`<span class="hint">· 칸을 누르면 ✓ 체크 / 다시 누르면 해제 · '주제 미정' 제목을 누르면 이름 정하기${ident?` · <b>${esc(ident.who)}</b>(으)로 수정 중<button class="lnk" data-reset>바꾸기</button>`:''}</span>`:''}</div>${h}</section>`;
 }
 
 function members(){
@@ -396,6 +397,7 @@ function act(body,optimistic){
       try{
         const j=await post({...body,code:ident.code,who:ident.who});
         if(j.ok){ok=true;if(busy===1)setData(j.data);note('')}
+        else if(j.error==='locked')note('이미 정해진 제목은 바꿀 수 없어요. 바꾸려면 채팅으로 요청해 주세요.');
         else if(j.error==='bad_code'){ident=null;saveIdent();note('팀 코드가 바뀌었어요. 다시 눌러서 새 코드를 입력해 주세요.')}
         else note('저장하지 못했어요. 다시 눌러 주세요.');
       }catch(e){note('저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.')}
@@ -409,16 +411,16 @@ function toggle(id,s){
   act({action:'toggle',id,stage:s},()=>{const st={...(c.stages||{})};if(st[s]==='done')delete st[s];else st[s]='done';c.stages=st});
 }
 function startEdit(b){
-  const c=contents.find(x=>x.id===b.dataset.ed);if(!c)return;
+  const c=contents.find(x=>x.id===b.dataset.ed);if(!c||!open(c))return;
   editing=true;
   const i=document.createElement('input');
-  i.className='ti';i.value=c.title;i.maxLength=80;i.setAttribute('aria-label','콘텐츠 제목');
+  i.className='ti';i.value=c.title.replace(/\s*\(?\s*주제\s*미정\s*\)?\s*/,' ').trim();i.placeholder='정한 주제를 입력하세요';const init=i.value;i.maxLength=80;i.setAttribute('aria-label','콘텐츠 제목');
   b.replaceWith(i);i.focus();i.select();
   let over=false;
   const end=save=>{
     if(over)return;over=true;editing=false;
     const v=i.value.replace(/\s+/g,' ').trim();
-    if(save&&v&&v!==c.title)act({action:'title',id:c.id,title:v},()=>{c.title=v});
+    if(save&&v&&v!==c.title&&v!==init)act({action:'title',id:c.id,title:v},()=>{c.title=v});
     else render();
   };
   i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();end(true)}else if(e.key==='Escape'){e.preventDefault();end(false)}});

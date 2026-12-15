@@ -41,6 +41,7 @@ function doPost(e) {
       setText_(sh.getRange(r + 1, col('stages') + 1), JSON.stringify(st));
       text = title + ' — ' + stage + (wasDone ? ' 체크 해제' : ' 완료 ✓');
     } else if (b.action === 'title') {
+      if (!/미정/.test(title)) return out_({ ok: false, error: 'locked' });  // 정해진 제목은 잠금
       const t = String(b.title || '').replace(/\s+/g, ' ').trim().slice(0, 80);
       if (!t) return out_({ ok: false, error: 'empty' });
       if (t === title) return out_({ ok: true, data: readAll_() });
