@@ -106,6 +106,17 @@ button.st:hover{box-shadow:0 0 0 2px var(--line)}button.st:active{transform:scal
 .tt:focus-visible{outline:2px solid var(--mt)}
 .ti{font:inherit;font-size:16px;font-weight:700;width:100%;max-width:380px;padding:5px 8px;border:2px solid var(--mt);border-radius:6px;background:var(--card);color:var(--ink)}
 .hint{color:var(--mt)}
+.lnk{all:unset;cursor:pointer;color:var(--mt);text-decoration:underline;margin-left:4px}.lnk:focus-visible{outline:2px solid var(--mt)}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:10}
+.dlg[hidden]{display:none}
+.box{width:min(380px,100%);display:grid;gap:12px;padding:22px}
+.box h3{margin:0;font-size:19px}
+.box label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.box select,.box input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
+.box .row{display:flex;gap:8px;justify-content:flex-end}
+.box button{min-height:44px;padding:4px 16px}
+.box .pri{background:var(--mt);border-color:var(--mt);color:#fff;font-weight:700}
+.err{color:var(--red);font-size:14px;margin:0;min-height:1em}
 @media (prefers-reduced-motion:reduce){button.st{transition:none}}
 .badge{font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:6px;background:var(--nab);color:var(--na);vertical-align:2px}
 .empty{padding:16px 18px;color:var(--mute);font-size:14px}
@@ -151,6 +162,14 @@ footer{text-align:center;color:var(--mute);font-size:13px;margin-top:28px}
 </header>
 <div id="app"><div class="load">현황판 데이터를 불러오는 중…</div></div>
 <div class="note" id="note"></div>
+<div class="dlg" id="dlg" hidden><form class="card box" id="dForm">
+  <h3>현황판 수정하기</h3>
+  <p class="o" style="margin:0">처음 한 번만 입력하면 이 브라우저에 기억돼요.</p>
+  <label>내 이름<select id="dWho" required></select></label>
+  <label>팀 코드<input id="dCode" type="password" autocomplete="off" required></label>
+  <p class="err" id="dErr"></p>
+  <div class="row"><button type="button" id="dNo">취소</button><button class="pri" id="dOk">확인</button></div>
+</form></div>
 <footer id="foot">채팅으로 Claude Code에 말하면 반영 · 1분마다 자동 갱신</footer>
 </main>
 <script>
@@ -158,7 +177,8 @@ footer{text-align:center;color:var(--mute);font-size:13px;margin-top:28px}
 const CH={yt:{n:'유튜브',s:'유튜브',v:'yt'},meta:{n:'메타광고',s:'메타',v:'mt'},reels:{n:'인스타 릴스',s:'릴스',v:'rl'},none:{n:'채널 미정',s:'미정',v:'na'}};
 const ORDER=['yt','meta','reels','none'];
 const WD='일월화수목금토';
-let canW=false,editing=false,names={},meta=null,contents=[],logs=[],weekOff=0,logAll=false,loaded={m:0,c:0,l:0},failed='';
+const API='';
+let canW=!!API,editing=false,busy=0,wq=Promise.resolve(),ident=null,names={},meta=null,contents=[],logs=[],weekOff=0,logAll=false,loaded={m:0,c:0,l:0},failed='';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isD=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -291,7 +311,7 @@ function matrix(){
   }
   h+='</div>';
   return `<section><div class="sh"><span class="num">2</span><h2>진행 매트릭스</h2><span class="d">콘텐츠 × 제작 단계</span></div>
-  <div class="legend"><span><span class="st done" style="width:24px;height:24px">✓</span>완료</span><span><span class="st doing" style="width:24px;height:24px"></span>진행 중</span><span><span class="st wait" style="width:24px;height:24px">–</span>대기</span>${meta?.stagesTemp?'<span>· 단계 이름은 임시 (세부 목록 받으면 교체)</span>':''}${canW?'<span class="hint">· 칸을 누르면 ✓ 체크 / 다시 누르면 해제 · 제목을 누르면 수정</span>':''}</div>${h}</section>`;
+  <div class="legend"><span><span class="st done" style="width:24px;height:24px">✓</span>완료</span><span><span class="st doing" style="width:24px;height:24px"></span>진행 중</span><span><span class="st wait" style="width:24px;height:24px">–</span>대기</span>${meta?.stagesTemp?'<span>· 단계 이름은 임시 (세부 목록 받으면 교체)</span>':''}${canW?`<span class="hint">· 칸을 누르면 ✓ 체크 / 다시 누르면 해제 · 제목을 누르면 수정${ident?` · <b>${esc(ident.who)}</b>(으)로 수정 중<button class="lnk" data-reset>바꾸기</button>`:''}</span>`:''}</div>${h}</section>`;
 }
 
 function members(){
@@ -338,7 +358,78 @@ function render(){
   if(meta.updatedAt){const u=new Date(meta.updatedAt);if(!isNaN(u))document.getElementById('foot').textContent=`채팅으로 Claude Code에 말하면 반영 · 1분마다 자동 갱신 · 마지막 반영 ${md(ymd(u))} ${String(u.getHours()).padStart(2,'0')}:${String(u.getMinutes()).padStart(2,'0')}`}
 }
 
+try{ident=JSON.parse(localStorage.getItem('mb-ident')||'null')}catch(e){}
+const saveIdent=()=>{try{ident?localStorage.setItem('mb-ident',JSON.stringify(ident)):localStorage.removeItem('mb-ident')}catch(e){}};
+const post=async b=>{const r=await fetch(API,{method:'POST',body:JSON.stringify(b)});return r.json()};
+function setData(d){
+  meta=d.meta||null;contents=Array.isArray(d.contents)?d.contents:[];
+  logs=(Array.isArray(d.log)?d.log:[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+}
+const $=id=>document.getElementById(id);
+let after=null;
+function askIdent(cb){
+  after=cb;
+  const ms=Array.isArray(meta?.members)?meta.members:[];
+  $('dWho').innerHTML='<option value="">선택하세요</option>'+ms.map(m=>`<option${ident?.who===m.name?' selected':''}>${esc(m.name)}</option>`).join('');
+  $('dCode').value='';$('dErr').textContent='';$('dlg').hidden=false;$('dWho').focus();
+}
+const closeDlg=()=>{$('dlg').hidden=true;after=null};
+$('dNo').addEventListener('click',closeDlg);
+$('dlg').addEventListener('keydown',e=>{if(e.key==='Escape')closeDlg()});
+$('dForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const who=$('dWho').value,code=$('dCode').value.trim();
+  if(!who||!code){$('dErr').textContent='이름과 팀 코드를 모두 입력해 주세요.';return}
+  $('dOk').disabled=true;$('dErr').textContent='확인 중…';
+  try{
+    const j=await post({action:'check',code});
+    if(!j.ok){$('dErr').textContent='팀 코드가 맞지 않아요.';return}
+    ident={who,code};saveIdent();const cb=after;closeDlg();render();cb&&cb();
+  }catch(err){$('dErr').textContent='연결하지 못했어요. 잠시 후 다시 시도해 주세요.'}
+  finally{$('dOk').disabled=false}
+});
+function act(body,optimistic){
+  const go=()=>{
+    optimistic();render();busy++;
+    wq=wq.then(async()=>{
+      let ok=false;
+      try{
+        const j=await post({...body,code:ident.code,who:ident.who});
+        if(j.ok){ok=true;if(busy===1)setData(j.data);note('')}
+        else if(j.error==='bad_code'){ident=null;saveIdent();note('팀 코드가 바뀌었어요. 다시 눌러서 새 코드를 입력해 주세요.')}
+        else note('저장하지 못했어요. 다시 눌러 주세요.');
+      }catch(e){note('저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.')}
+      finally{busy--;if(!busy){ok?render():load(false)}}
+    });
+  };
+  ident?go():askIdent(go);
+}
+function toggle(id,s){
+  const c=contents.find(x=>x.id===id);if(!c)return;
+  act({action:'toggle',id,stage:s},()=>{const st={...(c.stages||{})};if(st[s]==='done')delete st[s];else st[s]='done';c.stages=st});
+}
+function startEdit(b){
+  const c=contents.find(x=>x.id===b.dataset.ed);if(!c)return;
+  editing=true;
+  const i=document.createElement('input');
+  i.className='ti';i.value=c.title;i.maxLength=80;i.setAttribute('aria-label','콘텐츠 제목');
+  b.replaceWith(i);i.focus();i.select();
+  let over=false;
+  const end=save=>{
+    if(over)return;over=true;editing=false;
+    const v=i.value.replace(/\s+/g,' ').trim();
+    if(save&&v&&v!==c.title)act({action:'title',id:c.id,title:v},()=>{c.title=v});
+    else render();
+  };
+  i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();end(true)}else if(e.key==='Escape'){e.preventDefault();end(false)}});
+  i.addEventListener('blur',()=>end(true));
+}
 document.getElementById('app').addEventListener('click',e=>{
+  const tg=e.target.closest('[data-tg]');
+  if(tg){toggle(tg.dataset.tg,tg.dataset.s);return}
+  const ed=e.target.closest('[data-ed]');
+  if(ed){startEdit(ed);return}
+  if(e.target.closest('[data-reset]')){askIdent(null);return}
 
   const w=e.target.closest('[data-w]');
   if(w){const v=+w.dataset.w;weekOff=v===0?0:weekOff+v;render();return}
@@ -350,11 +441,12 @@ render();
 
 async function load(first){
   try{
-    const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});
+    const r=await fetch(API||('data.json?t='+Date.now()),{cache:'no-store'});
     if(!r.ok)throw new Error(r.status);
-    const d=await r.json();
-    meta=d.meta||null;contents=Array.isArray(d.contents)?d.contents:[];
-    logs=(Array.isArray(d.log)?d.log:[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+    let d=await r.json();
+    if(API){if(!d.ok)throw new Error('api');d=d.data}
+    if(busy)return;
+    setData(d);
     loaded.m=loaded.c=loaded.l=2;note('');render();
   }catch(e){if(first&&!meta){failed='데이터를 불러오지 못했어요. 잠시 후 새로고침해 주세요.';render()}else note('최신 데이터를 불러오지 못했어요. 자동으로 다시 시도합니다.')}
 }

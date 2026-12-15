@@ -1,31 +1,38 @@
 # 마케팅 현황판 — 운영 규칙 (Claude Code용)
 
 456에듀 내신·선행팀의 유튜브 · 메타광고 · 인스타 릴스 콘텐츠 진행상황 현황판.
-GitHub Pages로 공개되는 정적 사이트이고, 화면은 `index.html`, 데이터는 `data.json` 하나다.
-페이지는 1분마다 `data.json`을 다시 읽으므로 **진행상황 반영은 data.json만 고쳐서 커밋·푸시**한다.
-`index.html`은 디자인을 바꿔 달라고 할 때만 고친다.
+- 사이트: https://456edub-dot.github.io/marketing-board/ (GitHub Pages, 화면은 `index.html`)
+- **데이터: 구글 시트 "마케팅 현황판 데이터"** (spreadsheetId `16KWEbBruPLFv2WufoKFGilM276NuT1h4GNv4DTyQkRs`)
+  탭 `contents`(콘텐츠 1행씩) · `log`(활동 로그, 아래로 쌓임) · `meta`(key | value)
+- 사이트는 시트에 붙은 앱스 스크립트(`apps-script/Code.gs`, 웹 앱)로 데이터를 읽고, 팀원이 누른
+  단계 체크/해제·제목 수정을 저장한다(팀 코드 필요). 1분마다 자동 갱신.
+- **진행상황 반영은 Google Sheets 커넥터로 시트를 직접 고친다.** 저장소 커밋은 필요 없다.
+  `index.html`·`Code.gs`는 디자인/기능을 바꿔 달라고 할 때만 고친다. `data.json`은 앱스 스크립트 연결 전 임시 데이터(이제 안 씀).
+- 팀 코드는 앱스 스크립트 안에만 있다. 저장소에 실제 코드를 넣지 말 것.
 
 ## 트리거
 사용자가 "마케팅 현황"으로 시작하거나, 팀원 이름 + 콘텐츠 줄임말 + 단계 + 상태로 말하면 이 데이터를 수정한다.
 기본 공식: `[누가] [어떤 콘텐츠] [무슨 단계] [상태]` — 예) "선우 고1자퇴 대본 초안 완료"
 
-## data.json 구조
-- `meta`: teamStart, leader, stagesTemp(임시 단계 표시), members[{name,color,leader}],
-  channels.{yt|meta|reels}.stages(단계 이름 배열), summary(비우면 자동 요약), events[{date,kind,text}], updatedAt
-- `contents[]`: id, title, aliases(줄임말, [0]이 대표), channel(yt|meta|reels|none), owners[],
-  stages{단계명:'done'|'doing'}(대기는 키 생략), status(active|hold|cancel|uploaded), reason(보류·취소 사유),
-  start(착수일), due(업로드 목표일), dueKind('업로드'|'예약발행'), dueTime('오후 8시'), reserved(예약 완료),
-  uploadedAt, link(https), metrics{조회수:1240,...}, metricsNote, order
-- `log[]`: id, date(YYYY-MM-DD 한국 날짜), at('YYYY-MM-DDTHH:MM:SS+09:00' 한국시간 고정), who('선우'·'진성·현진'·'팀'), text, undone(bool)
-- 날짜는 모두 YYYY-MM-DD.
+## 시트 구조 (모든 칸은 일반 텍스트)
+- `contents` 열: id | title | aliases | channel | owners | status | reason | start | due | dueKind | dueTime |
+  reserved | uploadedAt | link | metrics | metricsNote | order | stages
+  - aliases·owners: JSON 배열 `["28입시변화","입시변화"]` (aliases[0]이 대표 줄임말)
+  - stages: JSON `{"기획":"done","편집":"doing"}` (대기는 키 없음) · metrics: JSON `{"조회수":1240}`
+  - channel: yt|meta|reels|none · status: active|hold|cancel|uploaded · reserved: TRUE 또는 빈칸
+  - 날짜는 모두 YYYY-MM-DD 텍스트, dueKind: 업로드|예약발행, dueTime 예: 오후 8시
+- `log` 열: date | at | who | text | undone — at은 'YYYY-MM-DDTHH:MM:SS.mmm+09:00'(한국시간). 새 줄은 맨 아래에 추가.
+  who: '선우'·'진성·현진'·'팀'·'Claude'(채팅 반영) 등. 사이트에서 누른 건 누른 사람 이름.
+- `meta` key: channels(JSON, 채널별 단계 이름) · members(JSON) · leader · teamStart · stagesTemp(true/false) ·
+  summary(비우면 자동 요약) · events(JSON [{date,kind,text}]) · updatedAt · teamName
 
 ## 처리 순서
-1. 먼저 `git pull`로 최신 data.json을 받는다.
+1. `get_values`로 `contents!A1:R`·`meta!A1:B`를 읽어 최신 상태를 확인한다(팀원이 사이트에서 바꿨을 수 있음).
 2. 누가 · 어떤 콘텐츠 · 무슨 단계 · 상태를 aliases로 매칭한다. 애매하면 **반영 전에 질문**한다
    (예: "진호 광고 완료" → 메타광고 4건 중 어느 건지).
-3. 해당 contents 항목 수정 + log 맨 앞에 1건 추가 + meta.updatedAt 갱신.
-4. `python3 -m json.tool data.json` 로 JSON 검사 → 커밋 → 푸시. 커밋 메시지는 로그 문장과 같게.
-5. 채팅에 현재 현황표 + 사이트 주소를 보낸다. 반영은 푸시 후 1~2분 걸린다고 알린다.
+3. 해당 행의 칸만 `update_values`로 고친다(stages는 읽은 JSON에 한 단계만 바꿔 다시 씀).
+   `log`에 1줄 `append_values`, `meta`의 updatedAt 갱신. 숫자·날짜도 문자열로 보낸다.
+4. 다시 읽어 확인한 뒤, 채팅에 현재 현황표 + 사이트 주소를 보낸다(사이트는 1분 안에 반영).
 
 ## 상태 말
 - 완료·끝·다 함 → 'done' / 진행 중·작성 중·하는 중·시작 → 'doing'
@@ -35,10 +42,14 @@ GitHub Pages로 공개되는 정적 사이트이고, 화면은 `index.html`, 데
 - 예약 완료 → reserved true (+ dueTime). 일정 변경 → due 변경.
 - 채널 정하기 → channel 변경(같은 이름의 단계 상태는 유지).
 - 단계 목록 정하기 → meta.channels.*.stages 수정 + 각 contents.stages 키 이름 변경, stagesTemp false.
-- 새 콘텐츠 → contents에 추가(id는 짧은 영문, aliases 함께 정함).
-- 되돌리기("방금 ~ 취소해줘") → git 기록에서 이전 값을 찾아 복원하고, 해당 log에 undone:true.
+- 새 콘텐츠 → contents 맨 아래 행 추가(id는 짧은 영문, aliases 함께 정함, stages는 `{}`).
+- 되돌리기("방금 ~ 취소해줘") → 해당 log 문장을 보고 이전 값으로 복원하고, 그 log 행의 undone을 TRUE로.
 - 로그는 지우지 않는다.
 
 ## 줄임말 (현재)
 28입시변화·입시변화·유튜브1 / 티어리스트·유튜브2 / 수학내신·메타1 / 온오프선행·메타2 / 메타3 / 메타4 /
-고1자퇴 / 수행평가 / 선행복습 / 선행N가지 — 최신 목록은 data.json의 aliases가 기준.
+고1자퇴 / 수행평가 / 선행복습 / 선행N가지 — 최신 목록은 시트 contents의 aliases가 기준.
+
+## 앱스 스크립트를 고칠 때
+`apps-script/Code.gs`를 고친 뒤 사용자에게: 시트 → 확장 프로그램 → Apps Script에 붙여넣기(팀 코드 줄은 유지) →
+배포 → 배포 관리 → 연필(수정) → 버전 "새 버전" → 배포. 웹 앱 주소는 그대로 유지된다.
