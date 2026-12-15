@@ -177,7 +177,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;margin-top:28px}
 const CH={yt:{n:'유튜브',s:'유튜브',v:'yt'},meta:{n:'메타광고',s:'메타',v:'mt'},reels:{n:'인스타 릴스',s:'릴스',v:'rl'},none:{n:'채널 미정',s:'미정',v:'na'}};
 const ORDER=['yt','meta','reels','none'];
 const WD='일월화수목금토';
-const API='';
+const API='https://script.google.com/macros/s/AKfycbwfVx83KRvMiffyzxEfgLM-eeLp63aB9dp7rgdTMlJrpVxPW3_fYxv7O1duDCuA-Mk/exec';
 let canW=!!API,editing=false,busy=0,wq=Promise.resolve(),ident=null,names={},meta=null,contents=[],logs=[],weekOff=0,logAll=false,loaded={m:0,c:0,l:0},failed='';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

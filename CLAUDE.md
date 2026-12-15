@@ -4,7 +4,7 @@
 - 사이트: https://456edub-dot.github.io/marketing-board/ (GitHub Pages, 화면은 `index.html`)
 - **데이터: 구글 시트 "마케팅 현황판 데이터"** (spreadsheetId `16KWEbBruPLFv2WufoKFGilM276NuT1h4GNv4DTyQkRs`)
   탭 `contents`(콘텐츠 1행씩) · `log`(활동 로그, 아래로 쌓임) · `meta`(key | value)
-- 사이트는 시트에 붙은 앱스 스크립트(`apps-script/Code.gs`, 웹 앱)로 데이터를 읽고, 팀원이 누른
+- 사이트는 시트에 붙은 앱스 스크립트(`apps-script/Code.gs`, 웹 앱 https://script.google.com/macros/s/AKfycbwfVx83KRvMiffyzxEfgLM-eeLp63aB9dp7rgdTMlJrpVxPW3_fYxv7O1duDCuA-Mk/exec)로 데이터를 읽고, 팀원이 누른
   단계 체크/해제·제목 수정을 저장한다(팀 코드 필요). 1분마다 자동 갱신.
 - **진행상황 반영은 Google Sheets 커넥터로 시트를 직접 고친다.** 저장소 커밋은 필요 없다.
   `index.html`·`Code.gs`는 디자인/기능을 바꿔 달라고 할 때만 고친다. `data.json`은 앱스 스크립트 연결 전 임시 데이터(이제 안 씀).
