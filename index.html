@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>마케팅 현황판</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f4f6,#0e1014);--card:light-dark(#fff,#171a20);--ink:light-dark(#111827,#e9ebef);--mute:light-dark(#6b7280,#9aa1ac);
+--line:light-dark(#e6e8ec,#2a2e36);--head:light-dark(#f8f9fb,#1c2027);
+--yt:light-dark(#e03131,#ff6b6b);--ytb:light-dark(#fdecec,#3a1c1e);
+--mt:light-dark(#2563eb,#6d9bff);--mtb:light-dark(#e8f0fe,#18233d);
+--rl:light-dark(#c026d3,#e879f9);--rlb:light-dark(#fae8fc,#33183a);
+--na:light-dark(#6b7280,#a3a9b3);--nab:light-dark(#eef0f3,#252930);
+--ok:light-dark(#16a34a,#4ade80);--okb:light-dark(#dcfce7,#143221);
+--go:light-dark(#d97706,#fbbf24);--gob:light-dark(#fef3c7,#3a2c0c);
+--wt:light-dark(#c3c7ce,#555b66);--wtb:light-dark(#f1f2f4,#22262d);
+--red:light-dark(#dc2626,#f87171);--redb:light-dark(#fee2e2,#3b1717);
+--today:light-dark(#fffbea,#29240f);--dark:#111827}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.scroll{overflow-x:auto}
+main{max-width:1240px;margin:0 auto;padding:28px 20px 40px}
+b,strong{font-weight:700}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:56px;height:56px;border-radius:12px;background:var(--dark);color:#fff;display:grid;place-items:center;font-weight:800;font-size:19px;flex:none}
+.org{color:var(--mute);font-size:14px}
+h1{margin:0;font-size:clamp(26px,4vw,34px);line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.today{text-align:right}
+.today b{font-size:21px;display:block}
+.today span{color:var(--mute);font-size:13px}
+.sum{margin-top:18px;background:var(--dark);border:1px solid light-dark(transparent,#2f3540);color:#f3f4f6;border-radius:12px;padding:12px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.sum .chip{border:1px solid #4b5563;border-radius:99px;padding:1px 10px;font-size:13px;color:#d1d5db;flex:none}
+.sum b{color:#fcd34d}
+.note{margin-top:10px;font-size:13px;color:var(--go)}
+.note:empty{display:none}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.5fr);gap:14px;margin-top:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.kpi .l{color:var(--mute);font-size:14px}
+.kpi .n{font-size:34px;font-weight:800;line-height:1.15;margin-top:4px}
+.kpi .n small{font-size:15px;font-weight:500;color:var(--mute);margin-left:2px}
+.kpi .s{color:var(--mute);font-size:13px}
+.chbar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--wtb);margin:10px 0 10px}
+.chbar i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute)}
+.leg span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:5px}
+section{margin-top:34px}
+.sh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.num{width:26px;height:26px;border-radius:50%;background:var(--dark);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700;flex:none}
+:root[data-theme=dark] .num{background:#e9ebef;color:#111827}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .num{background:#e9ebef;color:#111827}}
+h2{margin:0;font-size:21px;font-weight:800;letter-spacing:-.01em}
+.sh .d{color:var(--mute);font-size:14px}
+.sh .sp{flex:1}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:36px;padding:4px 12px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--mt);outline-offset:2px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(120px,1fr));background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:860px}
+.day{min-height:170px;padding:10px 10px 12px;border-left:1px solid var(--line)}
+.day:first-child{border-left:0}
+.day.now{background:var(--today)}
+.dh{display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:15px}
+.dh b{font-size:16px}.dh span{color:var(--mute)}
+.dh.sat b,.dh.sat span{color:var(--mt)}.dh.sun b,.dh.sun span{color:var(--red)}
+.dh em{margin-left:auto;font-style:normal;background:#f59e0b;color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:0 8px}
+.ev{border-left:3px solid var(--c);background:var(--cb);border-radius:6px;padding:5px 8px;margin-top:6px;font-size:13px;line-height:1.35}
+.ev .k{color:var(--c);font-weight:700;font-size:12px;display:block}
+.ev.done{opacity:.7}
+.ev.hold{opacity:.55}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;color:var(--mute);font-size:14px;margin:-4px 0 12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:14px;overflow:hidden}
+.th{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.th .d{color:var(--mute);font-size:14px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;color:var(--c);background:var(--cb);white-space:nowrap;vertical-align:1px}
+.pill{display:inline-block;font-weight:700;color:#fff;background:var(--c);border-radius:99px;padding:2px 12px;font-size:14px}
+table{border-collapse:collapse;width:100%}
+th{background:var(--head);color:var(--mute);font-weight:500;font-size:13px;padding:10px 8px;text-align:center;white-space:nowrap;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:18px}
+td{padding:12px 8px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.t{font-weight:700;font-size:15px;line-height:1.35}
+.o{color:var(--mute);font-size:13px}
+.why{color:var(--na);font-size:12px}
+.st{width:32px;height:32px;border-radius:8px;display:inline-grid;place-items:center;font-weight:700}
+.st.done{background:var(--okb);color:var(--ok)}
+.st.doing{background:var(--gob)}.st.doing::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--go)}
+.st.wait{background:var(--wtb);color:var(--wt)}
+.pg{display:flex;align-items:center;gap:10px;min-width:150px}
+.bar{flex:1;height:7px;border-radius:99px;background:var(--wtb);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.pg b{width:42px;text-align:right;font-size:14px}
+.sc{white-space:nowrap;font-size:14px}
+.dday{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:0 8px;margin-left:6px;background:var(--wtb);color:var(--na)}
+.dday.r{background:var(--redb);color:var(--red)}.dday.a{background:var(--gob);color:var(--go)}.dday.g{background:var(--okb);color:var(--ok)}
+tr.hold td{opacity:.55}tr.hold td:first-child{opacity:1}
+tr.cancel .t{text-decoration:line-through;color:var(--mute)}
+button.st{border:0;padding:0;min-height:0;cursor:pointer;font:inherit;font-weight:700;transition:transform .1s}
+button.st:hover{box-shadow:0 0 0 2px var(--line)}button.st:active{transform:scale(.92)}
+.tt{all:unset;cursor:pointer;border-radius:4px;padding:0 2px;margin:0 -2px}
+.tt:hover{background:var(--wtb)}.tt:hover::after{content:" ✎";color:var(--mute);font-weight:400;font-size:13px}
+.tt:focus-visible{outline:2px solid var(--mt)}
+.ti{font:inherit;font-size:16px;font-weight:700;width:100%;max-width:380px;padding:5px 8px;border:2px solid var(--mt);border-radius:6px;background:var(--card);color:var(--ink)}
+.hint{color:var(--mt)}
+@media (prefers-reduced-motion:reduce){button.st{transition:none}}
+.badge{font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:6px;background:var(--nab);color:var(--na);vertical-align:2px}
+.empty{padding:16px 18px;color:var(--mute);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start}
+.ck{font-size:13px;border-radius:99px;padding:2px 10px;background:var(--wtb);color:var(--na);font-weight:500;white-space:nowrap}
+.ck.done{background:var(--okb);color:var(--ok)}.ck.doing{background:var(--gob);color:var(--go)}
+.mem{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.mh{display:flex;gap:12px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;flex:none;box-shadow:0 0 0 1px var(--line)}
+.mh b{font-size:18px}
+.lead{font-size:12px;font-weight:700;background:var(--dark);color:#fcd34d;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:3px}
+.mi{padding:12px 0;border-bottom:1px solid var(--line)}
+.mi:last-child{border-bottom:0;padding-bottom:0}
+.mi .t{font-size:14px}
+.mi .r{display:flex;justify-content:space-between;gap:8px;color:var(--mute);font-size:13px;margin-top:2px}
+.mi .bar{margin-top:8px}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:34px 20px;margin-top:34px}
+.two section{margin-top:0}
+.log{list-style:none;margin:0;padding:4px 18px}
+.log li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.log li:last-child{border-bottom:0}
+.log .dt{color:var(--mute)}
+.log li.undone .tx{text-decoration:line-through;color:var(--mute)}
+.more{margin:0 18px 14px}
+.up{list-style:none;margin:0;padding:4px 18px}
+.up li{padding:10px 0;border-bottom:1px solid var(--line)}
+.up li:last-child{border-bottom:0}
+.up .r{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--mute);font-size:13px;margin-top:2px}
+.up a{color:var(--mt);font-weight:500}
+.ph{margin:14px;border:2px dashed var(--line);border-radius:10px;padding:22px 16px;text-align:center;color:var(--mute);font-size:14px}
+.ph b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+footer{text-align:center;color:var(--mute);font-size:13px;margin-top:28px}
+.load{padding:60px 0;text-align:center;color:var(--mute)}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cards .wide{grid-column:1/-1}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){main{padding:18px 12px 32px}.today{text-align:left}.kpi .n{font-size:28px}.log li{grid-template-columns:minmax(0,1fr);gap:0}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><div class="logo">456</div><div><div class="org">456에듀 · 내신·선행팀</div><h1>마케팅 현황판</h1></div></div>
+  <div class="today"><b id="dt"></b><span id="team"></span></div>
+</header>
+<div id="app"><div class="load">현황판 데이터를 불러오는 중…</div></div>
+<div class="note" id="note"></div>
+<footer id="foot">채팅으로 Claude Code에 말하면 반영 · 1분마다 자동 갱신</footer>
+</main>
+<script>
+{
+const CH={yt:{n:'유튜브',s:'유튜브',v:'yt'},meta:{n:'메타광고',s:'메타',v:'mt'},reels:{n:'인스타 릴스',s:'릴스',v:'rl'},none:{n:'채널 미정',s:'미정',v:'na'}};
+const ORDER=['yt','meta','reels','none'];
+const WD='일월화수목금토';
+let canW=false,editing=false,names={},meta=null,contents=[],logs=[],weekOff=0,logAll=false,loaded={m:0,c:0,l:0},failed='';
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isD=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s);
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const md=s=>{if(!isD(s))return '';const d=pd(s);return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const dd=s=>Math.round((pd(s)-today())/864e5);
+const cv=ch=>CH[ch]||CH.none;
+const cs=ch=>`--c:var(--${cv(ch).v});--cb:var(--${cv(ch).v}b)`;
+const hex=c=>/^#[0-9a-f]{3,8}$/i.test(c||'')?c:'#6b7280';
+const live=c=>c.status!=='uploaded'&&c.status!=='cancel';
+const working=c=>live(c)&&c.status!=='hold';
+const stagesOf=c=>{const s=meta?.channels?.[c.channel]?.stages;return Array.isArray(s)&&s.length?s:Object.keys(c.stages||{})};
+const prog=c=>{if(c.status==='uploaded')return 1;const st=stagesOf(c);if(!st.length)return 0;let t=0;for(const k of st){const v=c.stages?.[k];t+=v==='done'?1:v==='doing'?.5:0}return t/st.length};
+const pct=c=>Math.round(prog(c)*100);
+const owners=c=>Array.isArray(c.owners)?c.owners:[];
+const short=c=>(Array.isArray(c.aliases)&&c.aliases[0])||c.title;
+const monday=off=>{const d=today();d.setDate(d.getDate()-((d.getDay()+6)%7)+off*7);return d};
+const week=off=>{const m=monday(off);return [...Array(7)].map((_,i)=>{const d=new Date(m);d.setDate(m.getDate()+i);return ymd(d)})};
+const sortC=(a,b)=>{const r=c=>c.status==='cancel'?3:c.status==='hold'?2:0;return r(a)-r(b)||(a.order??99)-(b.order??99)||String(a.due||a.start||'9').localeCompare(String(b.due||b.start||'9'))};
+
+function dday(s,c){
+  if(c?.status==='uploaded')return '<span class="dday g">완료</span>';
+  const n=dd(s);
+  if(n===0)return '<span class="dday r">오늘</span>';
+  if(n<0)return `<span class="dday r">D+${-n}</span>`;
+  return `<span class="dday${n<=2?' a':''}">D-${n}</span>`;
+}
+function sched(c){
+  const p=prog(c);
+  if(c.status==='cancel')return '<span class="o">취소</span>';
+  if(isD(c.due)){
+    const rs=c.reserved?'<span class="dday g">예약 완료</span>':'';
+    return `${esc(md(c.due))}${c.dueTime?' '+esc(c.dueTime):''} ${esc(c.dueKind||'업로드')}${rs||dday(c.due,c)}`;
+  }
+  if(isD(c.start)&&p===0)return `${esc(md(c.start))} 착수`;
+  return '<span class="o">일정 미정</span>';
+}
+const stCls=v=>v==='done'?'done':v==='doing'?'doing':'wait';
+const stIn=v=>v==='done'?'✓':v==='doing'?'':'–';
+const st=(v,c,s)=>canW&&c&&c.status!=='cancel'
+  ?`<button class="st ${stCls(v)}" data-tg="${esc(c.id)}" data-s="${esc(s)}" aria-label="${esc(s)} ${v==='done'?'완료 — 누르면 해제':'누르면 완료 체크'}">${stIn(v)}</button>`
+  :`<span class="st ${stCls(v)}">${stIn(v)}</span>`;
+const ttl=c=>canW?`<button class="tt" data-ed="${esc(c.id)}" aria-label="제목 수정: ${esc(c.title)}">${esc(c.title)}</button>`:esc(c.title);
+const pg=c=>`<div class="pg"><div class="bar"><i style="width:${pct(c)}%"></i></div><b>${pct(c)}%</b></div>`;
+const flag=c=>c.status==='hold'?`<span class="badge">보류</span>`:c.status==='cancel'?`<span class="badge">취소</span>`:'';
+const why=c=>c.reason&&(c.status==='hold'||c.status==='cancel')?`<div class="why">${esc(c.reason)}</div>`:'';
+
+function summary(){
+  if(meta?.summary)return esc(meta.summary);
+  const wk=week(0);
+  const due=contents.filter(c=>live(c)&&isD(c.due)&&wk.includes(c.due)&&dd(c.due)>=0).sort((a,b)=>a.due.localeCompare(b.due));
+  const g=new Map();
+  for(const c of due){const k=c.channel+'|'+c.due+'|'+(c.dueKind||'업로드');if(!g.has(k))g.set(k,[]);g.get(k).push(c)}
+  const parts=[...g.values()].map(a=>{const c=a[0];const when=dd(c.due)===0?'오늘':md(c.due);const kind=(c.dueKind||'업로드')==='업로드'?'':' 예약';
+    return `${esc(cv(c.channel).n)} ${a.length>1?a.length+'건':esc(short(c))} <b>${esc(when)}${kind}</b>`});
+  let s=due.length?`업로드 <b>${due.length}건</b> 예정: ${parts.join(', ')}`:'이번 주 남은 업로드 일정 없음';
+  const st=contents.filter(c=>working(c)&&prog(c)===0&&isD(c.start)&&dd(c.start)>=0).map(c=>c.start).sort();
+  if(st.length)s+=` · ${dd(st[0])===0?'오늘':esc(md(st[0]))}부터 신규 <b>${st.length}건</b> 제작 시작`;
+  return s;
+}
+
+function kpis(){
+  const wk=week(0);
+  const up=contents.filter(c=>live(c)&&isD(c.due)&&wk.includes(c.due));
+  const byCh=ORDER.map(k=>[k,up.filter(c=>c.channel===k).length]).filter(x=>x[1]).map(([k,n])=>`${cv(k).s} ${n}`).join(' · ')||'없음';
+  const mk=contents.filter(c=>working(c)&&prog(c)>0);
+  const avg=mk.length?Math.round(mk.reduce((a,c)=>a+prog(c),0)/mk.length*100):0;
+  const pl=contents.filter(c=>working(c)&&prog(c)===0);
+  const ps=pl.map(c=>c.start).filter(isD).sort();
+  const dn=contents.filter(c=>c.status==='uploaded');
+  const hold=contents.filter(c=>c.status==='hold').length;
+  const all=contents.filter(c=>c.status!=='cancel');
+  const cnt=ORDER.map(k=>[k,all.filter(c=>(CH[k]?k:'none')===(CH[c.channel]?c.channel:'none')).length]);
+  const tot=all.length||1;
+  const k=(l,n,s)=>`<div class="card kpi"><div class="l">${l}</div><div class="n">${n}<small>건</small></div><div class="s">${s}</div></div>`;
+  return `<div class="cards">${k('이번 주 업로드 예정',up.length,esc(byCh))}${k('제작 중',mk.length,mk.length?`평균 진행률 ${avg}%`+(hold?` · 보류 ${hold}`:''):(hold?`보류 ${hold}`:'—'))}${k('착수 예정',pl.length,ps.length?`${esc(md(ps[0]))}부터`:'—')}${k('업로드 완료 (누적)',dn.length,'팀 출범 후')}
+  <div class="card kpi wide"><div class="l">채널별 콘텐츠 ${all.length}건</div><div class="chbar">${cnt.map(([k,n])=>n?`<i style="width:${n/tot*100}%;background:var(--${CH[k].v})"></i>`:'').join('')}</div>
+  <div class="leg">${cnt.map(([k,n])=>`<span style="--c:var(--${CH[k].v})">${CH[k].n} ${n}</span>`).join('')}</div></div></div>`;
+}
+
+function calendar(){
+  const wk=week(weekOff),t=ymd(today());
+  const days=wk.map(d=>{
+    const dt=pd(d),wd=dt.getDay();
+    let ev='';
+    for(const c of contents.filter(c=>c.status!=='cancel').sort(sortC)){
+      const when=c.status==='uploaded'&&isD(c.uploadedAt)?c.uploadedAt:c.due;
+      if(when!==d)continue;
+      const k=c.status==='uploaded'?'업로드 완료 ✓':c.status==='hold'?`${c.dueKind||'업로드'} · 보류`:(c.dueKind||'업로드')+(c.reserved?' · 예약 완료':'');
+      ev+=`<div class="ev${c.status==='uploaded'?' done':''}${c.status==='hold'?' hold':''}" style="${cs(c.channel)}"><span class="k">${esc(cv(c.channel).n)} ${esc(k)}${c.dueTime&&c.status!=='uploaded'?' '+esc(c.dueTime):''}</span>${esc(c.title)}</div>`;
+    }
+    const s=contents.filter(c=>working(c)&&prog(c)===0&&c.start===d);
+    if(s.length)ev+=`<div class="ev" style="--c:var(--na);--cb:var(--nab)"><span class="k">제작 시작</span>${s.length>1?`신규 ${s.length}건 착수`:esc(s[0].title)+' 착수'}</div>`;
+    for(const e of (Array.isArray(meta?.events)?meta.events:[]).filter(e=>e&&e.date===d))
+      ev+=`<div class="ev" style="--c:var(--na);--cb:var(--nab)"><span class="k">${esc(e.kind||'일정')}</span>${esc(e.text)}</div>`;
+    return `<div class="day${d===t?' now':''}"><div class="dh${wd===6?' sat':wd===0?' sun':''}"><b>${dt.getDate()}</b><span>${WD[wd]}</span>${d===t?'<em>오늘</em>':''}</div>${ev}</div>`;
+  }).join('');
+  return `<section><div class="sh"><span class="num">1</span><h2>${weekOff===0?'이번 주':weekOff<0?`${-weekOff}주 전`:`${weekOff}주 후`} 업로드 일정</h2><span class="d">${esc(md(wk[0]))} ~ ${esc(md(wk[6]))}</span><span class="sp"></span>
+  <button data-w="-1" aria-label="이전 주">‹</button>${weekOff?'<button data-w="0">이번 주</button>':''}<button data-w="1" aria-label="다음 주">›</button></div>
+  <div class="scroll"><div class="cal">${days}</div></div></section>`;
+}
+
+function matrix(){
+  let h='';
+  for(const ch of ['yt','meta','reels']){
+    const stg=meta?.channels?.[ch]?.stages||[];
+    const all=contents.filter(c=>c.channel===ch);
+    const rows=all.filter(c=>c.status!=='uploaded').sort(sortC);
+    const upN=all.length-rows.length;
+    const note=upN?` · 업로드 완료 ${upN}건은 ⑤로 이동`:'';
+    h+=`<div class="tbl" style="${cs(ch)}"><div class="th"><span class="pill">${CH[ch].n}</span><span class="d">${rows.filter(c=>c.status!=='cancel').length}건${note}</span></div>`;
+    if(!rows.length){h+=`<div class="empty">아직 진행 중인 ${CH[ch].n} 콘텐츠가 없어요 · 채널이 '${CH[ch].s}'로 정해지면 여기에 들어옵니다</div></div>`;continue}
+    h+=`<div class="scroll"><table><thead><tr><th>콘텐츠 · 담당</th>${stg.map(s=>`<th>${esc(s)}</th>`).join('')}<th>진행률</th><th>일정</th></tr></thead><tbody>`;
+    for(const c of rows)h+=`<tr class="${esc(c.status||'')}"><td><div class="t">${ttl(c)}${flag(c)}</div><div class="o">${esc(owners(c).join(' · '))}</div>${why(c)}</td>${stg.map(s=>`<td>${st(c.stages?.[s],c,s)}</td>`).join('')}<td>${pg(c)}</td><td class="sc">${sched(c)}</td></tr>`;
+    h+='</tbody></table></div></div>';
+  }
+  const none=contents.filter(c=>!['yt','meta','reels'].includes(c.channel)&&c.status!=='uploaded').sort(sortC);
+  h+=`<div class="tbl"><div class="th"><span class="pill" style="--c:var(--na)">채널 미정</span><span class="d">${none.filter(c=>c.status!=='cancel').length}건 · 유튜브/릴스 정해지면 위 표로 이동</span></div>`;
+  if(!none.length)h+='<div class="empty">채널이 정해지지 않은 콘텐츠가 없어요</div>';
+  else{
+    h+='<div class="scroll"><table><thead><tr><th>콘텐츠 · 담당</th><th style="text-align:left">진행 상황</th><th>일정</th></tr></thead><tbody>';
+    for(const c of none){
+      const ks=Object.entries(c.stages||{}).filter(([,v])=>v==='done'||v==='doing');
+      const chips=ks.length?ks.map(([k,v])=>`<span class="ck ${v}">${esc(k)} ${v==='done'?'✓':'진행 중'}</span>`).join(''):'<span class="ck">착수 예정</span>';
+      h+=`<tr class="${esc(c.status||'')}"><td><div class="t">${ttl(c)}${flag(c)}</div><div class="o">${esc(owners(c).join(' · '))}</div>${why(c)}</td><td><div class="chips">${chips}</div></td><td class="sc">${sched(c)}</td></tr>`;
+    }
+    h+='</tbody></table></div>';
+  }
+  h+='</div>';
+  return `<section><div class="sh"><span class="num">2</span><h2>진행 매트릭스</h2><span class="d">콘텐츠 × 제작 단계</span></div>
+  <div class="legend"><span><span class="st done" style="width:24px;height:24px">✓</span>완료</span><span><span class="st doing" style="width:24px;height:24px"></span>진행 중</span><span><span class="st wait" style="width:24px;height:24px">–</span>대기</span>${meta?.stagesTemp?'<span>· 단계 이름은 임시 (세부 목록 받으면 교체)</span>':''}${canW?'<span class="hint">· 칸을 누르면 ✓ 체크 / 다시 누르면 해제 · 제목을 누르면 수정</span>':''}</div>${h}</section>`;
+}
+
+function members(){
+  const ms=Array.isArray(meta?.members)?meta.members:[];
+  const cards=ms.map(m=>{
+    const its=contents.filter(c=>c.status!=='cancel'&&owners(c).includes(m.name)).sort((a,b)=>(a.status==='uploaded')-(b.status==='uploaded')||ORDER.indexOf(CH[a.channel]?a.channel:'none')-ORDER.indexOf(CH[b.channel]?b.channel:'none')||sortC(a,b));
+    const li=its.map(c=>{
+      const oth=owners(c).filter(o=>o!==m.name);
+      const right=c.status==='uploaded'?'업로드 완료':c.status==='hold'?'보류':(c.channel==='none'||!CH[c.channel])&&prog(c)===0&&isD(c.start)?`${esc(md(c.start))} 착수`:`${pct(c)}%`;
+      const bar=c.channel!=='none'&&CH[c.channel]&&c.status!=='uploaded'?`<div class="bar"><i style="width:${pct(c)}%"></i></div>`:'';
+      return `<div class="mi"><div class="t"><span class="tag" style="${cs(c.channel)}">${esc(cv(c.channel).n)}</span> ${esc(c.title)}</div><div class="r"><span>${oth.length?'협업 '+esc(oth.join('·')):'단독'}</span><span>${right}</span></div>${bar}</div>`;
+    }).join('')||'<div class="mi o">맡은 콘텐츠 없음</div>';
+    return `<div class="card"><div class="mh"><div class="av" style="background:${hex(m.color)}">${esc(m.name)}</div><div><b>${esc(m.name)}</b>${m.leader?'<span class="lead">★ 리더</span>':''}<div class="o">맡은 콘텐츠 ${its.filter(live).length}건${its.some(c=>c.status==='uploaded')?` · 완료 ${its.filter(c=>c.status==='uploaded').length}`:''}</div></div></div>${li}</div>`;
+  }).join('');
+  return `<section><div class="sh"><span class="num">3</span><h2>담당자별 현황</h2><span class="d">협업 콘텐츠는 두 사람 모두에게 표시</span></div><div class="mem">${cards}</div></section>`;
+}
+
+function bottom(){
+  const L=logAll?logs:logs.slice(0,12);
+  const lg=L.map(l=>`<li class="${l.undone?'undone':''}"><span class="dt">${esc(md(l.date))}</span><span class="tx"><b>${esc((l.by&&names[l.by])||l.who)}</b> · ${esc(l.text)}${l.undone?' <span class="o">(되돌림)</span>':''}</span></li>`).join('')||'<li><span></span><span class="o">아직 기록이 없어요</span></li>';
+  const ups=contents.filter(c=>c.status==='uploaded').sort((a,b)=>String(b.uploadedAt||'').localeCompare(String(a.uploadedAt||'')));
+  const up=ups.length?`<ul class="up">${ups.map(c=>{
+      const link=typeof c.link==='string'&&c.link.startsWith('https://')?`<a href="${esc(c.link)}" target="_blank" rel="noopener">링크 열기 ↗</a>`:'';
+      const mt=c.metrics&&typeof c.metrics==='object'?Object.entries(c.metrics).map(([k,v])=>`<span>${esc(k)} <b style="color:var(--ink)">${esc(typeof v==='number'?v.toLocaleString('ko-KR'):v)}</b></span>`).join(''):'';
+      return `<li><div class="t"><span class="tag" style="${cs(c.channel)}">${esc(cv(c.channel).n)}</span> ${esc(c.title)}</div><div class="r"><span>${esc(md(c.uploadedAt))} 업로드</span>${link}${mt}${c.metricsNote?`<span>${esc(c.metricsNote)}</span>`:''}</div></li>`}).join('')}</ul>`
+    :'<div class="ph"><b>아직 업로드된 콘텐츠가 없어요</b>"○○ 업로드 완료 + 링크"라고 말하면 여기에 쌓입니다.<br>나중에 조회수 · 광고 성과 칸 추가 가능</div>';
+  return `<div class="two"><section><div class="sh"><span class="num">4</span><h2>활동 로그</h2><span class="d">말씀하신 진행상황이 시간순으로 쌓임</span></div>
+  <div class="card" style="padding:0"><ul class="log">${lg}</ul>${logs.length>12?`<button class="more" data-log>${logAll?'최근 12개만 보기':`전체 ${logs.length}개 보기`}</button>`:''}</div></section>
+  <section><div class="sh"><span class="num">5</span><h2>업로드 완료</h2><span class="d">업로드일 · 링크</span></div><div class="card" style="padding:0">${up}</div></section></div>`;
+}
+
+function render(){
+  if(editing)return;
+  const t=today();
+  document.getElementById('dt').textContent=`${t.getFullYear()}. ${t.getMonth()+1}. ${t.getDate()} (${WD[t.getDay()]})`;
+  const app=document.getElementById('app');
+  if(failed){app.innerHTML=`<div class="load">${esc(failed)}</div>`;return}
+  if(!loaded.m){return}
+  if(!meta){app.innerHTML='<div class="load">아직 현황판 데이터가 없어요.</div>';return}
+  const ld=meta.leader?` · 리더 ${meta.leader}`:'';
+  const day=isD(meta.teamStart)?Math.round((t-pd(meta.teamStart))/864e5)+1:0;
+  document.getElementById('team').textContent=`${isD(meta.teamStart)?`팀 출범 ${md(meta.teamStart).replace(/\(.\)/,'')} · ${day}일차`:''}${ld} · 유튜브 / 메타광고 / 인스타 릴스`;
+  app.innerHTML=`<div class="sum"><span class="chip">이번 주 요약</span><span>${summary()}</span></div>${kpis()}${calendar()}${matrix()}${members()}${bottom()}`;
+  if(meta.updatedAt){const u=new Date(meta.updatedAt);if(!isNaN(u))document.getElementById('foot').textContent=`채팅으로 Claude Code에 말하면 반영 · 1분마다 자동 갱신 · 마지막 반영 ${md(ymd(u))} ${String(u.getHours()).padStart(2,'0')}:${String(u.getMinutes()).padStart(2,'0')}`}
+}
+
+document.getElementById('app').addEventListener('click',e=>{
+
+  const w=e.target.closest('[data-w]');
+  if(w){const v=+w.dataset.w;weekOff=v===0?0:weekOff+v;render();return}
+  if(e.target.closest('[data-log]')){logAll=!logAll;render()}
+});
+const note=s=>{document.getElementById('note').textContent=s};
+setInterval(render,10*60*1000);
+render();
+
+async function load(first){
+  try{
+    const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw new Error(r.status);
+    const d=await r.json();
+    meta=d.meta||null;contents=Array.isArray(d.contents)?d.contents:[];
+    logs=(Array.isArray(d.log)?d.log:[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+    loaded.m=loaded.c=loaded.l=2;note('');render();
+  }catch(e){if(first&&!meta){failed='데이터를 불러오지 못했어요. 잠시 후 새로고침해 주세요.';render()}else note('최신 데이터를 불러오지 못했어요. 자동으로 다시 시도합니다.')}
+}
+load(true);
+setInterval(()=>{if(!document.hidden)load(false)},60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(false)});
+}
+</script>
+</body>
+</html>
