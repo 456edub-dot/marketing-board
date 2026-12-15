@@ -19,7 +19,7 @@
 - `contents` 열: id | title | aliases | channel | owners | status | reason | start | due | dueKind | dueTime |
   reserved | uploadedAt | link | metrics | metricsNote | order | stages
   - aliases·owners: JSON 배열 `["28입시변화","입시변화"]` (aliases[0]이 대표 줄임말)
-  - stages: JSON `{"기획":"done","편집":"doing"}` (대기는 키 없음) · metrics: JSON `{"조회수":1240}`
+  - stages: JSON `{"기획":"done","편집":"done"}` — 값은 'done'(체크)뿐, 안 한 단계는 키 없음. 'doing'(진행 중)은 쓰지 않는다 · metrics: JSON `{"조회수":1240}`
   - channel: yt|meta|reels|none · status: active|hold|cancel|uploaded · reserved: TRUE 또는 빈칸
   - 날짜는 모두 YYYY-MM-DD 텍스트, dueKind: 업로드|예약발행, dueTime 예: 오후 8시
 - `log` 열: date | at | who | text | undone — at은 'YYYY-MM-DDTHH:MM:SS.mmm+09:00'(한국시간). 새 줄은 맨 아래에 추가.
@@ -36,7 +36,8 @@
 4. 다시 읽어 확인한 뒤, 채팅에 현재 현황표 + 사이트 주소를 보낸다(사이트는 1분 안에 반영).
 
 ## 상태 말
-- 완료·끝·다 함 → 'done' / 진행 중·작성 중·하는 중·시작 → 'doing'
+- 완료·끝·다 함 → 'done'(체크) / 체크 해제·안 됨 → 해당 키 삭제
+- 진행 중·작성 중·시작 같은 말은 단계 체크를 바꾸지 않는다(체크만 사용). 필요하면 log에만 기록
 - 보류 → status 'hold' + reason / 취소 → status 'cancel' + reason (항목은 지우지 않음)
 - 날짜를 안 쓰면 오늘. "어제", "12/16" 등은 그 날짜로 log.date 기록.
 - 업로드 완료 + 링크 → 마지막 단계 done, status 'uploaded', uploadedAt, link.
@@ -46,6 +47,11 @@
 - 새 콘텐츠 → contents 맨 아래 행 추가(id는 짧은 영문, aliases 함께 정함, stages는 `{}`).
 - 되돌리기("방금 ~ 취소해줘") → 해당 log 문장을 보고 이전 값으로 복원하고, 그 log 행의 undone을 TRUE로.
 - 로그는 지우지 않는다.
+
+## 현재 단계 목록 (meta.channels)
+- 유튜브: 기획 · 대본 초안 · 최종 대본 · 인트로 · 촬영·녹음 · 편집 · 썸네일 · 업로드
+- 메타광고: 기획 · 카피·대본 · 촬영 · 편집 · 광고 등록
+- 인스타 릴스: 기획 · 대본 · 촬영 · 편집 · 업로드
 
 ## 줄임말 (현재)
 28입시변화·입시변화·유튜브1 / 티어리스트·유튜브2 / 수학내신·메타1 / 온오프선행·메타2 / 메타3 / 메타4 /

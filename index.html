@@ -193,7 +193,7 @@ const hex=c=>/^#[0-9a-f]{3,8}$/i.test(c||'')?c:'#6b7280';
 const live=c=>c.status!=='uploaded'&&c.status!=='cancel';
 const working=c=>live(c)&&c.status!=='hold';
 const stagesOf=c=>{const s=meta?.channels?.[c.channel]?.stages;return Array.isArray(s)&&s.length?s:Object.keys(c.stages||{})};
-const prog=c=>{if(c.status==='uploaded')return 1;const st=stagesOf(c);if(!st.length)return 0;let t=0;for(const k of st){const v=c.stages?.[k];t+=v==='done'?1:v==='doing'?.5:0}return t/st.length};
+const prog=c=>{if(c.status==='uploaded')return 1;const st=stagesOf(c);if(!st.length)return 0;let t=0;for(const k of st){const v=c.stages?.[k];t+=v==='done'?1:0}return t/st.length};
 const pct=c=>Math.round(prog(c)*100);
 const owners=c=>Array.isArray(c.owners)?c.owners:[];
 const short=c=>(Array.isArray(c.aliases)&&c.aliases[0])||c.title;
@@ -218,8 +218,8 @@ function sched(c){
   if(isD(c.start)&&p===0)return `${esc(md(c.start))} 착수`;
   return '<span class="o">일정 미정</span>';
 }
-const stCls=v=>v==='done'?'done':v==='doing'?'doing':'wait';
-const stIn=v=>v==='done'?'✓':v==='doing'?'':'–';
+const stCls=v=>v==='done'?'done':'wait';
+const stIn=v=>v==='done'?'✓':'–';
 const st=(v,c,s)=>canW&&c&&c.status!=='cancel'
   ?`<button class="st ${stCls(v)}" data-tg="${esc(c.id)}" data-s="${esc(s)}" aria-label="${esc(s)} ${v==='done'?'완료 — 누르면 해제':'누르면 완료 체크'}">${stIn(v)}</button>`
   :`<span class="st ${stCls(v)}">${stIn(v)}</span>`;
@@ -304,15 +304,15 @@ function matrix(){
   else{
     h+='<div class="scroll"><table><thead><tr><th>콘텐츠 · 담당</th><th style="text-align:left">진행 상황</th><th>일정</th></tr></thead><tbody>';
     for(const c of none){
-      const ks=Object.entries(c.stages||{}).filter(([,v])=>v==='done'||v==='doing');
-      const chips=ks.length?ks.map(([k,v])=>`<span class="ck ${v}">${esc(k)} ${v==='done'?'✓':'진행 중'}</span>`).join(''):'<span class="ck">착수 예정</span>';
+      const ks=Object.entries(c.stages||{}).filter(([,v])=>v==='done');
+      const chips=ks.length?ks.map(([k,v])=>`<span class="ck ${v}">${esc(k)} ✓</span>`).join(''):'<span class="ck">착수 예정</span>';
       h+=`<tr class="${esc(c.status||'')}"><td><div class="t">${ttl(c)}${flag(c)}</div><div class="o">${esc(owners(c).join(' · '))}</div>${why(c)}</td><td><div class="chips">${chips}</div></td><td class="sc">${sched(c)}</td></tr>`;
     }
     h+='</tbody></table></div>';
   }
   h+='</div>';
   return `<section><div class="sh"><span class="num">2</span><h2>진행 매트릭스</h2><span class="d">콘텐츠 × 제작 단계</span></div>
-  <div class="legend"><span><span class="st done" style="width:24px;height:24px">✓</span>완료</span><span><span class="st doing" style="width:24px;height:24px"></span>진행 중</span><span><span class="st wait" style="width:24px;height:24px">–</span>대기</span>${meta?.stagesTemp?'<span>· 단계 이름은 임시 (세부 목록 받으면 교체)</span>':''}${canW?`<span class="hint">· 칸을 누르면 ✓ 체크 / 다시 누르면 해제 · '주제 미정' 제목을 누르면 이름 정하기${ident?` · <b>${esc(ident.who)}</b>(으)로 수정 중<button class="lnk" data-reset>바꾸기</button>`:''}</span>`:''}</div>${h}</section>`;
+  <div class="legend"><span><span class="st done" style="width:24px;height:24px">✓</span>완료</span><span><span class="st wait" style="width:24px;height:24px">–</span>대기</span>${meta?.stagesTemp?'<span>· 단계 이름은 임시 (세부 목록 받으면 교체)</span>':''}${canW?`<span class="hint">· 칸을 누르면 ✓ 체크 / 다시 누르면 해제 · '주제 미정' 제목을 누르면 이름 정하기${ident?` · <b>${esc(ident.who)}</b>(으)로 수정 중<button class="lnk" data-reset>바꾸기</button>`:''}</span>`:''}</div>${h}</section>`;
 }
 
 function members(){
